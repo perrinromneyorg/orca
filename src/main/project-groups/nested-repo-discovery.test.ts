@@ -3,14 +3,16 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { scanNestedRepos } from './nested-repo-discovery'
-import { isGitRepoAsync } from '../git/repositories/discovery/repo-detection'
+import { inspectGitRepoAccessAsync } from '../git/repositories/discovery/repo-detection'
 
-vi.mock('../git/repositories/discovery/repo-detection', () => ({ isGitRepoAsync: vi.fn() }))
+vi.mock('../git/repositories/discovery/repo-detection', () => ({
+  inspectGitRepoAccessAsync: vi.fn()
+}))
 
 let tempDirs: string[] = []
 
 beforeEach(() => {
-  vi.mocked(isGitRepoAsync).mockReset().mockResolvedValue(false)
+  vi.mocked(inspectGitRepoAccessAsync).mockReset().mockResolvedValue({ isRepo: false })
   for (const key of Object.keys(process.env).filter((key) => key.startsWith('GIT_'))) {
     vi.stubEnv(key, undefined)
   }
@@ -42,7 +44,7 @@ describe('scanNestedRepos inside a Git repo', () => {
     await makeGitRepo(join(root, 'web'))
     await makeGitRepo(join(root, 'node_modules', 'pkg'))
     await makeGitRepo(join(root, 'tools', 'deep'))
-    vi.mocked(isGitRepoAsync).mockResolvedValue(true)
+    vi.mocked(inspectGitRepoAccessAsync).mockResolvedValue({ isRepo: true })
 
     const scan = await scanNestedRepos({ path: root, options: { insideGitRepo: true } })
 

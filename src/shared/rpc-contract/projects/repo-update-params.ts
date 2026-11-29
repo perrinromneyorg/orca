@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeRepoSourceControlAiOverrides } from '../../source-control/ai/settings/source-control-ai-repo-settings'
 import { normalizeRepoBadgeColor } from '../../repository/appearance/repo-badge-color'
 import { sanitizeRepoIcon } from '../../repository/appearance/repo-icon'
@@ -17,31 +18,37 @@ import {
   normalizeWorktreeSubgroupBy
 } from '../../worktree/worktree-sections'
 
-export const RepoSourceControlAiOverrides = z
-  .unknown()
-  .optional()
-  .transform((value) =>
-    value === undefined
-      ? undefined
-      : value === null
-        ? null
-        : normalizeRepoSourceControlAiOverrides(value)
-  )
+export const RepoSourceControlAiOverrides = lazyZodSchema(() =>
+  z
+    .unknown()
+    .optional()
+    .transform((value) =>
+      value === undefined
+        ? undefined
+        : value === null
+          ? null
+          : normalizeRepoSourceControlAiOverrides(value)
+    )
+)
 
-export const RepoBadgeColor = z
-  .unknown()
-  .optional()
-  .transform((value) =>
-    value === undefined ? undefined : (normalizeRepoBadgeColor(value) ?? undefined)
-  )
+export const RepoBadgeColor = lazyZodSchema(() =>
+  z
+    .unknown()
+    .optional()
+    .transform((value) =>
+      value === undefined ? undefined : (normalizeRepoBadgeColor(value) ?? undefined)
+    )
+)
 
-export const RepoUpstream = z
-  .object({
-    owner: z.string().min(1),
-    repo: z.string().min(1)
-  })
-  .nullable()
-  .optional()
+export const RepoUpstream = lazyZodSchema(() =>
+  z
+    .object({
+      owner: z.string().min(1),
+      repo: z.string().min(1)
+    })
+    .nullable()
+    .optional()
+)
 
 // Infer the return type: an explicit ZodObject annotation erases named update fields into an open record.
 export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodType>>>(
