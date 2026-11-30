@@ -8,7 +8,6 @@ import {
   RipgrepFilenameDecoder,
   RipgrepFilenameError
 } from '../../../../shared/ripgrep/ripgrep-filename-decoder'
-import { sep } from 'node:path'
 import type { RuntimeStore as Store } from '../../../runtime/construction/runtime-store-contract'
 import { resolveAuthorizedPath } from '../access/filesystem-auth'
 import { toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
@@ -16,9 +15,9 @@ import { resolveBundledRipgrepWslRouting } from '../../../ripgrep/bundled-ripgre
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import {
   buildExcludePathPrefixes,
-  buildRgArgsForQuickOpen,
   normalizeQuickOpenRgLine
 } from '../../../../shared/quick-open/quick-open-filter'
+import { buildQuickOpenRgArgsWithSubrepos } from '../../../ripgrep/gitignored-subrepo-search-targets'
 import {
   limitQuickOpenFilesBySerializedBytes,
   serializedQuickOpenPathBytes
@@ -76,13 +75,11 @@ export async function listQuickOpenFiles(
   let serializedBytes = 2
   const children: FilesystemListingProcess[] = []
   // WSL rg may emit absolute Linux paths; distro identity comes from UNC paths or project runtime.
-  const { primary, ignoredPass } = buildRgArgsForQuickOpen({
-    // Use a relative search root so root-relative exclusion globs prune traversal instead of only filtering output.
-    searchRoot: '.',
+  // Relative search root so root-relative exclusion globs prune traversal instead of only filtering output.
+  const { primary, ignoredPass } = await buildQuickOpenRgArgsWithSubrepos({
     followSymlinks: options.followSymlinks,
     excludePathPrefixes,
-    // Normalize Windows output to forward slashes.
-    forceSlashSeparator: sep === '\\'
+    subrepoRoot: options.includeIgnored === false ? authorizedRootPath : null
   })
 
   const runRg = (args: string[]): Promise<void> =>

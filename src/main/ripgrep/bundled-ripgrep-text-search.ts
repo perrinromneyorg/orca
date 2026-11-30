@@ -27,13 +27,14 @@ import { toWindowsWslPath } from '../../shared/file-access/wsl-paths'
 import { bundledRipgrepUnavailableError } from './bundled-ripgrep-path'
 import { spawnBundledRipgrep } from './bundled-ripgrep-spawn'
 import { stopBundledRipgrep } from './bundled-ripgrep-stop'
+import { findGitignoredSubrepoSearchTargets } from './gitignored-subrepo-search-targets'
 
 // NTFS permits POSIX-created names/types Windows rg cannot open (1/2/1920); skip them without truncating the search.
 const WINDOWS_UNOPENABLE_PATH_OS_ERRORS: ReadonlySet<number> = new Set([1, 2, 1920])
 
 function ignoreCompletedSearchTerminationError(): void {}
 
-export function runBundledRipgrepTextSearch({
+export async function runBundledRipgrepTextSearch({
   options,
   rootPath,
   resultRootPath,
@@ -55,8 +56,11 @@ export function runBundledRipgrepTextSearch({
     1,
     Math.min(options.maxResults ?? DEFAULT_SEARCH_MAX_RESULTS, DEFAULT_SEARCH_MAX_RESULTS)
   )
+  const subrepoTargets = await findGitignoredSubrepoSearchTargets(rootPath, options.excludePattern)
+  throwIfSignalAborted(signal)
   return new Promise<SearchResult>((resolvePromise, rejectPromise) => {
-    const rgArgs = buildRgArgs(options.query, '.', options)
+    // buildRgArgs ends with the path list, so subrepos ride along as extra targets.
+    const rgArgs = [...buildRgArgs(options.query, '.', options), ...subrepoTargets]
 
     const acc = createAccumulator()
     const lines = new SearchSubprocessLineAccumulator(undefined, 'discard')

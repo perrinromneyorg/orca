@@ -1,15 +1,14 @@
 import { getQuickOpenRgOutputMode } from '../../../../shared/quick-open/quick-open-ripgrep-output-mode'
 import { RipgrepFilenameDecoder } from '../../../../shared/ripgrep/ripgrep-filename-decoder'
-import { sep } from 'node:path'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import { fileListingCancellationError } from '../../../../shared/file-listing/file-listing-cancellation'
 import {
   buildExcludePathPrefixes,
-  buildRgArgsForQuickOpen,
   normalizeQuickOpenRgLine,
   shouldExcludeQuickOpenRelPath,
   shouldIncludeQuickOpenPath
 } from '../../../../shared/quick-open/quick-open-filter'
+import { buildQuickOpenRgArgsWithSubrepos } from '../../../ripgrep/gitignored-subrepo-search-targets'
 import {
   isQuickOpenQueryTooLarge,
   QuickOpenPathRanker
@@ -73,11 +72,10 @@ export async function searchQuickOpenFilePaths(
       ...buildExcludePathPrefixes(authorizedRootPath, args.excludePaths)
     ])
   ]
-  const { primary, ignoredPass } = buildRgArgsForQuickOpen({
-    searchRoot: '.',
+  const { primary, ignoredPass } = await buildQuickOpenRgArgsWithSubrepos({
     followSymlinks: args.followSymlinks,
     excludePathPrefixes,
-    forceSlashSeparator: sep === '\\'
+    subrepoRoot: args.includeIgnored === false ? authorizedRootPath : null
   })
   // Fresh ranker per attempt so a retry cannot double-count paths from the aborted scan.
   const scanOnce = async (): Promise<QuickOpenFilePathSearchResult> => {
