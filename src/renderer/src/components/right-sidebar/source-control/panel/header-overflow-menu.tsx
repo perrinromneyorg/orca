@@ -1,8 +1,6 @@
 import React from 'react'
 import {
   GitGraph,
-  List,
-  ListTree,
   MessageSquare,
   MoreHorizontal,
   RefreshCw,
@@ -53,10 +51,6 @@ export function SourceControlHeaderOverflowMenu({
   const t = useTranslate()
   const scopeOwner = useSourceControlScopeOwner()
   const ownerWorktree = worktree ?? scopeOwner?.worktree
-  const viewModeLabel =
-    panelActions?.sourceControlViewMode === 'tree'
-      ? t('auto.components.right.sidebar.SourceControl.a91f8e2b01', 'View as list')
-      : t('auto.components.right.sidebar.SourceControl.b82e9f3c12', 'View as tree')
 
   return (
     <DropdownMenu>
@@ -87,17 +81,6 @@ export function SourceControlHeaderOverflowMenu({
       <DropdownMenuContent align="end" className="min-w-[180px]">
         {panelActions ? (
           <>
-            <DropdownMenuItem
-              disabled={panelActions.viewModeToggleDisabled}
-              onSelect={panelActions.onToggleViewMode}
-            >
-              {panelActions.sourceControlViewMode === 'tree' ? (
-                <List className="size-3.5" />
-              ) : (
-                <ListTree className="size-3.5" />
-              )}
-              {viewModeLabel}
-            </DropdownMenuItem>
             {panelActions.onOpenGitGraph ? (
               <DropdownMenuItem
                 disabled={panelActions.gitGraphDisabled}
