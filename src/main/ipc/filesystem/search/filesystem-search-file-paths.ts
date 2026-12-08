@@ -29,7 +29,9 @@ import { toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
 import { resolveBundledRipgrepWslRouting } from '../../../ripgrep/bundled-ripgrep-wsl-routing'
 import { resolveAuthorizedPath } from '../access/filesystem-auth'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
-import { QuickOpenSubprocessPathAccumulator } from '../../../../shared/quick-open/quick-open-subprocess-path-accumulator'
+import { FILE_INVENTORY_MAX_PATH_BYTES } from '../../../../shared/file-listing/file-inventory-budget'
+import { isUtf8ByteLengthWithinLimit } from '../../../../shared/text/utf8-byte-limits'
+import { readListingFilenameChunk } from './filesystem-listing-filenames'
 import { bundledRipgrepUnavailableError } from '../../../ripgrep/bundled-ripgrep-path'
 import { spawnBundledRipgrep } from '../../../ripgrep/bundled-ripgrep-spawn'
 
@@ -129,7 +131,6 @@ function scanRipgrepPaths(args: {
       killSpawnedRipgrepProcess(child)
       finish(error)
     }, Boolean(args.wslDistroForOutput))
-    const pathAccumulator = new QuickOpenSubprocessPathAccumulator(0)
     let done = false
     let parseablePathCount = 0
     let processErrorObserved = false
@@ -201,11 +202,14 @@ function scanRipgrepPaths(args: {
       if (decoded === null) {
         return
       }
-      const result = pathAccumulator.push(decoded, (path) => {
+      const foundPathTooLarge = readListingFilenameChunk(decoded, false, (path) => {
+        if (!isUtf8ByteLengthWithinLimit(path, FILE_INVENTORY_MAX_PATH_BYTES)) {
+          return true
+        }
         processLine(path)
-        return true
+        return false
       })
-      if (result === 'path-too-large') {
+      if (foundPathTooLarge) {
         killSpawnedRipgrepProcess(child)
         finish(new Error('Quick Open file path exceeds the listing limit'))
       }
@@ -237,7 +241,6 @@ function scanRipgrepPaths(args: {
     const handleClose = (code: number | null, signal: NodeJS.Signals | null): void => {
       // WSL missing-cwd code 97 would otherwise be classified as a broken install.
       if (isRipgrepMissingCwdExit(code)) {
-        pathAccumulator.clear()
         finish(ripgrepMissingCwdError(args.authorizedRootPath))
         return
       }
@@ -254,10 +257,10 @@ function scanRipgrepPaths(args: {
         finish(new Error(`rg killed by ${signal}`))
         return
       }
-      if (!filenameDecoder.finish()) {
+      const trailingPath = filenameDecoder.finish()
+      if (trailingPath === null) {
         return
       }
-      const trailingPath = pathAccumulator.finish()
       if (trailingPath) {
         processLine(trailingPath)
       }
@@ -268,7 +271,6 @@ function scanRipgrepPaths(args: {
       )
     }
     const handleAbort = (): void => {
-      pathAccumulator.clear()
       killSpawnedRipgrepProcess(child)
       finish(fileListingCancellationError(args.signal))
     }
@@ -279,7 +281,6 @@ function scanRipgrepPaths(args: {
     child.once('close', handleClose)
     args.signal?.addEventListener('abort', handleAbort, { once: true })
     timer = setTimeout(() => {
-      pathAccumulator.clear()
       killSpawnedRipgrepProcess(child)
       finish(new Error('rg file-path search timed out'))
     }, 10_000)

@@ -11,7 +11,7 @@ import {
   isIgnoredNestedRepoDirectory,
   normalizeNestedRepoScanOptions,
   readNestedRepoGitignoreRules,
-  shouldSkipDirectory,
+  shouldSkipNestedRepoDirectory,
   type NestedRepoDirectoryEntry,
   type NestedRepoScanFilesystem,
   type TraversalFolder
@@ -231,20 +231,17 @@ export async function scanNestedRepos(args: {
         break
       }
       const childSegments = [...currentFolder.segments, name]
-      const childPath = filesystem.joinPath(currentFolder.path, name)
-      if (isIgnoredNestedRepoDirectory(name, childSegments, currentIgnoreRules)) {
-        // A container repo usually ignores its nested repos; still list them, never descend.
-        if (
-          options.insideGitRepo &&
-          !shouldSkipDirectory(name, currentFolder.depth) &&
-          (await filesystem.hasGitMarker(childPath))
-        ) {
-          repos.push({ path: childPath, displayName: name, depth: currentFolder.depth + 1 })
-          emitProgress()
-        }
+      const isIgnored = isIgnoredNestedRepoDirectory(name, childSegments, currentIgnoreRules)
+      // Inside a Git repo, ignored repos at any depth are still listed, never descended.
+      if (
+        isIgnored &&
+        ((currentFolder.depth > 0 && !options.insideGitRepo) ||
+          shouldSkipNestedRepoDirectory(name, currentFolder.depth))
+      ) {
         continue
       }
-      // Filesystem markers avoid per-directory Git spawns, especially over SSH.
+      const childPath = filesystem.joinPath(currentFolder.path, name)
+      // Filesystem markers avoid per-directory Git spawns; depth-0 repos survive root .gitignore `/*` rules.
       const childHasGitMarker = await filesystem.hasGitMarker(childPath)
       if (noteAbort()) {
         break
@@ -257,6 +254,9 @@ export async function scanNestedRepos(args: {
         })
         emitProgress()
         // Hide submodule-style descendants until the group UI supports selecting them.
+        continue
+      }
+      if (isIgnored) {
         continue
       }
       // Breadth-first traversal spends the bounded scan on nearby siblings before deep branches.

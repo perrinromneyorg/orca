@@ -3,7 +3,7 @@ import { basename, join, sep } from 'node:path'
 import {
   isIgnoredNestedRepoDirectory,
   readNestedRepoGitignoreRules,
-  shouldSkipDirectory
+  shouldSkipNestedRepoDirectory
 } from '../project-groups/nested-repo-scan-rules'
 import { splitSearchGlobPatterns } from '../../shared/file-search/text-search-glob-patterns'
 import {
@@ -67,7 +67,7 @@ export async function findGitignoredSubrepoSearchTargets(
       ({ name, isDirectory, isSymlink }) =>
         isDirectory &&
         !isSymlink &&
-        !shouldSkipDirectory(name, 0) &&
+        !shouldSkipNestedRepoDirectory(name, 0) &&
         isIgnoredNestedRepoDirectory(name, [name], rules) &&
         !isExcludedSubrepo(name, excludePattern)
     )
