@@ -17,7 +17,6 @@ import { getVirtualRowTransform } from '../viewport/virtual-rows'
 import { getSidebarHeaderVisual } from './header-visuals'
 import { getProjectGroupHeaderPaddingLeft } from './indentation'
 import { ProjectHeaderActions } from './ProjectHeaderActions'
-import { REPO_HEADER_ACTION_BUTTON_CLASS } from './repo-header-action-button-class'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import {
   deleteWorktreeSection,
@@ -38,9 +37,9 @@ function SectionMenu({ row }: { row: ProjectSubgroupHeaderRow }): React.JSX.Elem
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          variant="ghost"
+          variant="ghost-muted"
           size="icon-xs"
-          className={REPO_HEADER_ACTION_BUTTON_CLASS}
+          className="size-5 shrink-0"
           aria-label={t(
             'auto.components.sidebar.worktreeSections.actionsFor',
             'Section actions for {{name}}',

@@ -6,8 +6,7 @@ vi.mock('electron', () => ({ net: { fetch: netFetchMock } }))
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { APP_RELEASE_REPO } from '../../../shared/updater/release-channel'
 
-const ENTRY =
-  `<entry><updated>2026-12-01T10:00:00Z</updated><link href="https://github.com/${APP_RELEASE_REPO}/releases/tag/v1.4.300"/></entry>`
+const ENTRY = `<entry><updated>2026-12-01T10:00:00Z</updated><link href="https://github.com/${APP_RELEASE_REPO}/releases/tag/v1.4.300"/></entry>`
 const encoder = new TextEncoder()
 
 const FEED = ['<feed>', ENTRY, '</feed>']

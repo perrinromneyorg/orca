@@ -5,6 +5,7 @@ import type { TeamUpdatePolicy } from '../releases/updater-release-policy'
 import type * as NudgeCampaign from '../nudges/nudge-campaign'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
 import { UpdaterSetup } from './updater-setup'
+import { APP_RELEASES_ARE_UPSTREAM } from '../../../shared/updater/release-channel'
 
 const { autoUpdater, nativeUpdater, fetchNudge, fetchNewerReleaseTagsWithReadiness } =
   await vi.hoisted(async () => {
@@ -125,20 +126,24 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
 
-  it('keeps polling nudge.json for rollout flags when updates are off without launching checks', async () => {
-    const updater = new UpdaterSetup()
-    updater.setupAutoUpdater(null, {
-      getAutomaticUpdateMode: () => 'off',
-      getLastUpdateCheckAt: Date.now
-    })
+  // Fork builds never poll upstream's nudge.json, so rollout flags keep their baked values.
+  it.runIf(APP_RELEASES_ARE_UPSTREAM)(
+    'keeps polling nudge.json for rollout flags when updates are off without launching checks',
+    async () => {
+      const updater = new UpdaterSetup()
+      updater.setupAutoUpdater(null, {
+        getAutomaticUpdateMode: () => 'off',
+        getLastUpdateCheckAt: Date.now
+      })
 
-    await vi.advanceTimersByTimeAsync(0)
-    expect(fetchNudge).toHaveBeenCalledTimes(1)
-    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(fetchNudge).toHaveBeenCalledTimes(1)
+      expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
 
-    // Polling timer stays armed so rollout flags and kill switches still refresh.
-    await vi.advanceTimersByTimeAsync(30 * 60 * 1000)
-    expect(fetchNudge).toHaveBeenCalledTimes(2)
-    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
-  })
+      // Polling timer stays armed so rollout flags and kill switches still refresh.
+      await vi.advanceTimersByTimeAsync(30 * 60 * 1000)
+      expect(fetchNudge).toHaveBeenCalledTimes(2)
+      expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
+    }
+  )
 })

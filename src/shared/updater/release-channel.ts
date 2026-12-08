@@ -16,10 +16,10 @@ export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
 export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
 export const MAIN_RELEASE_REPO = 'stablyai/orca'
 /** This fork's builds update only from the fork's own releases; upstream policy assets still come from MAIN_RELEASE_REPO. */
-export const APP_RELEASE_REPO = 'perrinromneyorg/orca'
+export const APP_RELEASE_REPO: string = 'perrinromneyorg/orca'
 export const APP_LATEST_DOWNLOAD_URL = `https://github.com/${APP_RELEASE_REPO}/releases/latest/download`
 /** Upstream's orca.dev changelog and nudges describe upstream releases, so they only apply to upstream builds. */
-export const APP_RELEASES_ARE_UPSTREAM: boolean = APP_RELEASE_REPO === (MAIN_RELEASE_REPO as string)
+export const APP_RELEASES_ARE_UPSTREAM: boolean = APP_RELEASE_REPO === MAIN_RELEASE_REPO
 
 /** The dev channels, each published to its own repo rather than the main one. */
 const DEDICATED_REPO_CHANNELS = ['hourly', 'adhoc'] as const
