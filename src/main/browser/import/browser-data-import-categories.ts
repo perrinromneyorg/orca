@@ -127,6 +127,8 @@ export async function importCookiesCategory(
       importedCookies: 0,
       skippedCookies: 0,
       ...(result.reasonCode ? { reasonCode: result.reasonCode } : {}),
+      ...(result.reasonParams ? { reasonParams: result.reasonParams } : {}),
+      ...(result.reasonDetail !== undefined ? { reasonDetail: result.reasonDetail } : {}),
       error
     }
   }
@@ -189,6 +191,7 @@ export async function importPasswordsCategory(
   const read = await readChromiumBrowserPasswords({
     browserFamily: chromiumDef.family,
     profileDirectory: browser.selectedProfile,
+    ...(browser.rootPath ? { rootPath: browser.rootPath } : {}),
     ...(getSharedKey ? { getKey: getSharedKey } : {})
   })
   if (signal?.aborted) {
