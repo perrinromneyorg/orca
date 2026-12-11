@@ -91,10 +91,11 @@ echo '== orcad native slots and Windows helpers'
 LANES="$(mktemp -d)"
 trap 'git checkout -- package.json; rm -rf "$LANES"' EXIT
 gh run download "$RUN_ID" -R "$UPSTREAM" -p 'orcad-prebuild-*' -D "$LANES"
-rm -rf .build/windows-process-tree .build/windows-cli-launcher .build/windows-security
+rm -rf .build/windows-process-tree .build/windows-cli-launcher .build/windows-security .build/windows-registry
 gh run download "$RUN_ID" -R "$UPSTREAM" -n orcad-windows-process-tree -D .build/windows-process-tree
 gh run download "$RUN_ID" -R "$UPSTREAM" -n orcad-windows-cli-launcher -D .build/windows-cli-launcher
 gh run download "$RUN_ID" -R "$UPSTREAM" -n orcad-windows-security -D .build/windows-security
+gh run download "$RUN_ID" -R "$UPSTREAM" -n orcad-windows-registry -D .build/windows-registry
 rm -rf out/orcad-prebuilds
 node config/scripts/orcad-distribution/prebuilds/merge-orcad-prebuilds.mjs "$LANES"/*
 pnpm build:orcad-prebuilds --require-slots
