@@ -870,7 +870,9 @@ module.exports = {
     // Fork releases are unsigned like dev channels, so they omit publisherName and signature checks too.
     signtoolOptions: {
       sign: signWindowsUninstallerViaSignPath,
-      ...(isWinDevChannel || isForkRelease ? {} : { publisherName: WINDOWS_RELEASE_PUBLISHER_NAMES })
+      ...(isWinDevChannel || isForkRelease
+        ? {}
+        : { publisherName: WINDOWS_RELEASE_PUBLISHER_NAMES })
     },
     ...(isWinDevChannel || isForkRelease ? { verifyUpdateCodeSignature: false } : {}),
     extraResources: [

@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { APP_RELEASE_REPO } from '../../shared/updater/release-channel'
 import { getGenericUpdateFeedOptions } from './updater-generic-feed-options'
 import {
   isGitHubReleaseTransitionFailure,
@@ -12,7 +13,7 @@ const { netRequestMock } = vi.hoisted(() => ({
 
 vi.mock('electron', () => ({ net: { fetch: vi.fn(), request: netRequestMock } }))
 
-const FEED_URL = 'https://github.com/stablyai/orca/releases/download/v1.4.306'
+const FEED_URL = `https://github.com/${APP_RELEASE_REPO}/releases/download/v1.4.306`
 
 describe('Windows bridge updater feed and readiness', () => {
   beforeEach(() => {
@@ -134,8 +135,8 @@ describe('Windows bridge updater feed and readiness', () => {
       probeRemoteServerTagReadiness('v1.4.306', { hostPlatform: 'win32' })
     ).resolves.toEqual({ readiness: 'ready', daemonProtocolVersion: null })
     expect(probedUrls.sort()).toEqual([
-      'https://github.com/stablyai/orca/releases/download/v1.4.306/stable-arm64.yml',
-      'https://github.com/stablyai/orca/releases/download/v1.4.306/stable.yml'
+      `https://github.com/${APP_RELEASE_REPO}/releases/download/v1.4.306/stable-arm64.yml`,
+      `https://github.com/${APP_RELEASE_REPO}/releases/download/v1.4.306/stable.yml`
     ])
   })
 })
