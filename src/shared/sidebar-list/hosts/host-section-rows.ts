@@ -70,13 +70,14 @@ function getRowHostId(row: Row, defaultHostId: ExecutionHostId): ExecutionHostId
         : getRepoExecutionHostIdOrDefault(row.repo, defaultHostId)
     case 'pending-creation':
     case 'new-external-worktrees-inbox':
+    case 'subgroup-header':
       return getRepoExecutionHostIdOrDefault(row.repo, defaultHostId)
     case 'folder-workspace':
       return getFolderWorkspaceHostId(row.folderWorkspace, row.projectGroup, defaultHostId)
+    case 'project-window-marker':
+      return row.hostId
     case 'header':
       return row.repo ? getRepoExecutionHostIdOrDefault(row.repo, defaultHostId) : null
-    case 'subgroup-header':
-      return getRepoExecutionHostIdOrDefault(row.repo, defaultHostId)
   }
 }
 
@@ -186,12 +187,7 @@ export function addHostSectionRows(args: {
         const hostRows = rowsByHostId.get(hostId) ?? []
         contentHostIds.add(hostId)
         const hostIds = row.hostWorktreeIds?.get(hostId)
-        hostRows.push({
-          ...row,
-          count,
-          hostId,
-          worktreeIds: hostIds ?? row.worktreeIds
-        })
+        hostRows.push({ ...row, count, hostId, worktreeIds: hostIds ?? row.worktreeIds })
         rowsByHostId.set(hostId, hostRows)
       }
     }

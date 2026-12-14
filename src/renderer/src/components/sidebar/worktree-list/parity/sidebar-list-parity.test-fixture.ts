@@ -261,10 +261,7 @@ export function feedDomainsFromWindowState(
 export function phoneInputsFromWindowState(
   state: AppState,
   domains: SidebarFeedDomains
-): {
-  catalog: SidebarFeedCatalog
-  view: SidebarFeedView
-} {
+): { catalog: SidebarFeedCatalog; view: SidebarFeedView } {
   return {
     catalog: buildSidebarFeedCatalog(domains.projectCatalog, [], []),
     view: {
@@ -311,6 +308,8 @@ export function projectParityRows(
         return [`PENDING ${row.key}`]
       case 'subgroup-header':
         return [`SUBGROUP ${row.key} label=${row.label} count=${row.count}`]
+      case 'project-window-marker':
+        return [`PROJECT_WINDOW ${row.key} window=${row.windowKey} repo=${row.repoId}`]
       // Desktop-only cards: the feed never carries detected worktrees (see exclusions).
       case 'imported-worktrees-card':
       case 'new-external-worktrees-inbox':

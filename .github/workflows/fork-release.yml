@@ -172,6 +172,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Newer Windows builds read stable.yml; older fork installs still read latest.yml.
+          Copy-Item dist/latest.yml dist/stable.yml
       - uses: actions/upload-artifact@v7
         with:
           name: dist-windows
@@ -179,6 +181,7 @@ jobs:
             dist/*.exe
             dist/*.exe.blockmap
             dist/latest.yml
+            dist/stable.yml
           if-no-files-found: error
           retention-days: 7
 
